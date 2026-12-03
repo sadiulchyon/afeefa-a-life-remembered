@@ -3,10 +3,21 @@ import { collection, query, orderBy, onSnapshot, doc, deleteDoc, updateDoc, writ
 import { db, auth, signInAsAdmin, checkIsAdmin } from '../firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 import { formatDistanceToNow } from 'date-fns';
-import { Loader2, Trash2, Edit2, ChevronUp, ChevronDown } from 'lucide-react';
+import { Loader2, Trash2, Edit2, ChevronUp, ChevronDown, Search } from 'lucide-react';
+
+const CLAMP_AT = 700;
+
+function clampText(text) {
+  if (text.length <= CLAMP_AT) return text;
+  const cut = text.slice(0, 600);
+  const lastBreak = Math.max(cut.lastIndexOf('\n'), cut.lastIndexOf(' '), cut.lastIndexOf('।'));
+  return cut.slice(0, lastBreak > 400 ? lastBreak : 600).trimEnd() + '…';
+}
 
 function MemoryCard({ memory, canManage, isAdmin, onEdit, onDelete, onMoveUp, onMoveDown, showMoveUp, showMoveDown, editingId, editContent, setEditContent, onSaveEdit, onCancelEdit }) {
   const imageFiles = memory.files ? memory.files.filter(f => f.type === 'image') : [];
+  const [expanded, setExpanded] = useState(false);
+  const isLong = (memory.content || '').length > CLAMP_AT;
 
   if (editingId === memory.id) {
     return (
@@ -75,7 +86,14 @@ function MemoryCard({ memory, canManage, isAdmin, onEdit, onDelete, onMoveUp, on
 
       {/* ── Content ── */}
       {memory.content && (
-        <div className="memory-content">{memory.content}</div>
+        <div className="memory-content">
+          {isLong && !expanded ? clampText(memory.content) : memory.content}
+        </div>
+      )}
+      {isLong && (
+        <button className="read-more" onClick={() => setExpanded(e => !e)}>
+          {expanded ? 'Show less' : 'Read more'}
+        </button>
       )}
 
       {/* ── Photos ── */}
@@ -106,6 +124,9 @@ function MemoryCard({ memory, canManage, isAdmin, onEdit, onDelete, onMoveUp, on
 }
 
 
+const PAGE_SIZE = 24;
+const isFromFacebook = (m) => /via facebook/i.test(m.author || '');
+
 export default function MemoryFeed({ refreshTrigger }) {
   const [memories, setMemories] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -115,6 +136,11 @@ export default function MemoryFeed({ refreshTrigger }) {
   // Adding ?admin to the address shows the admin sign-in button.
   const [adminRequested] = useState(() => new URLSearchParams(window.location.search).has('admin'));
   const [adminMessage, setAdminMessage] = useState('');
+
+  // Browsing
+  const [search, setSearch] = useState('');
+  const [source, setSource] = useState('all'); // all | here | facebook
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   // Edit state
   const [editingId, setEditingId] = useState(null);
@@ -218,8 +244,20 @@ export default function MemoryFeed({ refreshTrigger }) {
   };
 
   // ── Split memories into two columns (alternating) ──
-  const leftColumn = memories.filter((_, i) => i % 2 === 0);
-  const rightColumn = memories.filter((_, i) => i % 2 === 1);
+  const q = search.trim().toLowerCase();
+  const filtered = memories.filter(m => {
+    if (source === 'here' && isFromFacebook(m)) return false;
+    if (source === 'facebook' && !isFromFacebook(m)) return false;
+    if (!q) return true;
+    return (m.author || '').toLowerCase().includes(q) || (m.content || '').toLowerCase().includes(q);
+  });
+  const isFiltering = q !== '' || source !== 'all';
+  const shown = filtered.slice(0, visibleCount);
+  const counts = {
+    all: memories.length,
+    here: memories.filter(m => !isFromFacebook(m)).length,
+    facebook: memories.filter(isFromFacebook).length,
+  };
 
   // ── Render a card ──
   const renderCard = (memory, column, colIndex) => {
@@ -234,8 +272,8 @@ export default function MemoryFeed({ refreshTrigger }) {
         onDelete={handleDelete}
         onMoveUp={() => handleSwap(column, colIndex, colIndex - 1)}
         onMoveDown={() => handleSwap(column, colIndex, colIndex + 1)}
-        showMoveUp={colIndex > 0}
-        showMoveDown={colIndex < column.length - 1}
+        showMoveUp={!isFiltering && colIndex > 0}
+        showMoveDown={!isFiltering && colIndex < column.length - 1}
         editingId={editingId}
         editContent={editContent}
         setEditContent={setEditContent}
@@ -290,16 +328,47 @@ export default function MemoryFeed({ refreshTrigger }) {
         </div>
       )}
 
-      <h2 className="section-heading">Shared Memories</h2>
-
-      <div className="dual-columns">
-        <div className="memory-column">
-          {leftColumn.map((m, i) => renderCard(m, leftColumn, i))}
+      <div className="feed-toolbar">
+        <div className="feed-search">
+          <Search size={16} />
+          <input
+            type="search"
+            placeholder="Search by name or words"
+            value={search}
+            onChange={(e) => { setSearch(e.target.value); setVisibleCount(PAGE_SIZE); }}
+            aria-label="Search memories"
+          />
         </div>
-        <div className="memory-column">
-          {rightColumn.map((m, i) => renderCard(m, rightColumn, i))}
+        <div className="feed-filters" role="tablist" aria-label="Filter memories">
+          {[['all', 'All'], ['here', 'Written here'], ['facebook', 'From Facebook']].map(([key, label]) => (
+            <button
+              key={key}
+              role="tab"
+              aria-selected={source === key}
+              className={`chip ${source === key ? 'active' : ''}`}
+              onClick={() => { setSource(key); setVisibleCount(PAGE_SIZE); }}
+            >
+              {label} <span className="chip-count">{counts[key]}</span>
+            </button>
+          ))}
         </div>
       </div>
+
+      {filtered.length === 0 ? (
+        <p className="feed-empty">No memories match “{search}”.</p>
+      ) : (
+        <div className="memory-list">
+          {shown.map((m, i) => renderCard(m, filtered, i))}
+        </div>
+      )}
+
+      {filtered.length > shown.length && (
+        <div className="feed-more">
+          <button className="btn btn-ghost" onClick={() => setVisibleCount(c => c + PAGE_SIZE)}>
+            Show more memories ({filtered.length - shown.length} left)
+          </button>
+        </div>
+      )}
     </div>
   );
 }

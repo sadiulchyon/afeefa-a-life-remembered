@@ -8,6 +8,12 @@ function DraftMark({ item }) {
   return item.draft ? <span className="about-draft">draft</span> : null;
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
+export function hasAboutContent() {
+  return visible(about.story).length > 0 || visible(about.loved).length > 0
+    || visible(about.timeline).length > 0 || Boolean(about.photo);
+}
+
 export default function AboutAfeefa() {
   const story = visible(about.story);
   const loved = visible(about.loved);

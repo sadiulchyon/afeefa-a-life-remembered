@@ -589,3 +589,210 @@ a:hover {
   border-radius: 4px;
   vertical-align: middle;
 }
+
+/* ─── Layout refresh ─── */
+.header-poem {
+  font-size: 1.2rem;
+  font-weight: 300;
+  color: var(--color-accent);
+  margin-top: 0.25rem;
+  margin-bottom: 1.5rem;
+  letter-spacing: 0.05em;
+  line-height: 1.5;
+}
+
+.header-portrait {
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  margin: 0 auto 1.25rem;
+  border: 1px solid rgba(168, 145, 122, 0.4);
+  box-shadow: 0 0 0 6px var(--color-accent-glow);
+}
+
+.header-share {
+  margin-top: 1.75rem;
+}
+
+.tabs {
+  display: flex;
+  justify-content: center;
+  gap: 0.25rem;
+  margin: 0 auto 2rem;
+  border-bottom: 1px solid var(--color-border);
+  max-width: 720px;
+}
+
+.tab {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--color-text-secondary);
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  padding: 0.6rem 1.25rem;
+  cursor: pointer;
+  margin-bottom: -1px;
+  transition: color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.tab:hover { color: var(--color-text-primary); }
+.tab.active {
+  color: var(--color-text-primary);
+  border-bottom-color: var(--color-accent);
+}
+
+.memory-feed {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.feed-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-bottom: 1.75rem;
+}
+
+.feed-search {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  transition: border-color var(--transition-fast);
+}
+
+.feed-search:focus-within { border-color: var(--color-accent); }
+
+.feed-search input {
+  flex: 1;
+  background: none;
+  border: none;
+  outline: none;
+  padding: 0.7rem 0;
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  color: var(--color-text-primary);
+}
+
+.feed-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chip {
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  color: var(--color-text-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  padding: 0.35rem 0.85rem;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.chip:hover { border-color: rgba(168, 145, 122, 0.5); }
+.chip.active {
+  background: var(--color-accent-glow);
+  border-color: var(--color-accent);
+  color: var(--color-text-primary);
+}
+
+.chip-count {
+  color: var(--color-text-muted);
+  margin-left: 0.2rem;
+}
+
+.memory-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.memory-list .card { margin-bottom: 0; }
+
+.read-more {
+  background: none;
+  border: none;
+  padding: 0;
+  margin-top: 0.6rem;
+  color: var(--color-accent);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.read-more:hover { color: var(--color-accent-hover); }
+
+.feed-more {
+  text-align: center;
+  margin: 2rem 0 3rem;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border);
+}
+
+.btn-ghost:hover {
+  color: var(--color-text-primary);
+  border-color: var(--color-accent);
+}
+
+.feed-empty {
+  text-align: center;
+  color: var(--color-text-muted);
+  padding: 2rem 0;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 6, 8, 0.72);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 4vh 16px;
+  overflow-y: auto;
+  z-index: 50;
+}
+
+.modal {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+}
+
+.modal .card { margin-bottom: 0; box-shadow: var(--shadow-lg); }
+
+.modal-close {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  z-index: 1;
+  background: none;
+  border: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  padding: 0.3rem;
+  border-radius: 4px;
+}
+
+.modal-close:hover { color: var(--color-text-primary); background: rgba(255,255,255,0.04); }
+
+@media (max-width: 640px) {
+  .container { padding: 1rem 16px; }
+  h1 { font-size: 1.9rem; }
+  .card { padding: 1.25rem; }
+  .attachment-image { max-width: 100%; }
+}
