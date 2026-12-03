@@ -1,8 +1,52 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // An admin is any signed-in (Google) user whose uid has a document in /admins.
+    // Add admins by hand in the Firebase console: admins/{uid} with any field.
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isOwner() {
+      return request.auth != null
+        && resource.data.ownerUid == request.auth.uid;
+    }
+
+    function validText(d) {
+      return d.author is string && d.author.size() > 0 && d.author.size() <= 100
+        && d.content is string && d.content.size() <= 20000
+        && d.files is list && d.files.size() <= 20;
+    }
+
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    match /memories/{memoryId} {
+      allow read: if true;
+
+      // Anyone (signed in anonymously by the site) may post, stamped as the owner.
+      allow create: if request.auth != null
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.keys().hasOnly(['author', 'content', 'files', 'createdAt', 'ownerUid'])
+        && validText(request.resource.data);
+
+      // Owners may edit only the text of their own memory.
+      allow update: if isAdmin()
+        || (isOwner()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['content'])
+            && validText(request.resource.data));
+
+      allow delete: if isAdmin() || isOwner();
+    }
+
+    // Everything else is closed.
     match /{document=**} {
-      allow read, write: if true;
+      allow read, write: if false;
     }
   }
 }

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import MemoryForm from './components/MemoryForm';
 import MemoryFeed from './components/MemoryFeed';
+import AboutAfeefa from './components/AboutAfeefa';
 
 function App() {
   const [refreshTrigger, setRefreshTrigger] = useState(0);
@@ -22,6 +23,9 @@ function App() {
           For Ayaan and Alaa — so you may always know what a brilliant, kind, and beautiful soul your mother was.
         </p>
       </header>
+
+      {/* ── Her story ── */}
+      <AboutAfeefa />
 
       {/* ── Compact form ── */}
       <div className="form-wrapper">
