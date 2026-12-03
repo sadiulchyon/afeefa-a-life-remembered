@@ -465,3 +465,127 @@ a:hover {
 .mb-8 { margin-bottom: 2rem; }
 .mt-4 { margin-top: 1rem; }
 .mt-8 { margin-top: 2rem; }
+
+/* ─── About Afeefa ─── */
+.about {
+  max-width: 760px;
+  margin: 0 auto 3rem;
+}
+
+.about-intro.has-photo {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 1.75rem;
+  align-items: start;
+}
+
+@media (max-width: 640px) {
+  .about-intro.has-photo {
+    grid-template-columns: 1fr;
+  }
+}
+
+.about-photo img {
+  width: 100%;
+  border-radius: var(--radius-lg);
+  display: block;
+  object-fit: cover;
+  box-shadow: var(--shadow-md);
+}
+
+.about-photo figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+  text-align: center;
+  font-style: italic;
+}
+
+.about-story p {
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  line-height: 1.75;
+  color: var(--color-text-primary);
+  margin-bottom: 1.1rem;
+}
+
+.about-block {
+  margin-top: 2rem;
+}
+
+.about-subheading {
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+  margin-bottom: 0.9rem;
+}
+
+.about-loved {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.about-loved li {
+  padding: 0.4rem 0.85rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+}
+
+.about-timeline {
+  list-style: none;
+  border-left: 1px solid rgba(168, 145, 122, 0.35);
+  margin-left: 0.4rem;
+}
+
+.about-timeline li {
+  position: relative;
+  padding: 0 0 1.25rem 1.4rem;
+}
+
+.about-timeline li::before {
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: 0.45rem;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  opacity: 0.8;
+}
+
+.about-when {
+  display: block;
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+  color: var(--color-accent);
+  margin-bottom: 0.15rem;
+}
+
+.about-what {
+  color: var(--color-text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.about-draft {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0 0.4rem;
+  font-family: var(--font-sans);
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #d9a35b;
+  border: 1px dashed rgba(217, 163, 91, 0.5);
+  border-radius: 4px;
+  vertical-align: middle;
+}

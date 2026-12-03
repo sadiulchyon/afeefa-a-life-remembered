@@ -1,8 +1,10 @@
 import React, { useState, useRef } from 'react';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
-import { db, storage } from '../firebase';
+import { db, storage, ensureSignedIn } from '../firebase';
 import { X, Image as ImageIcon, Loader2, Info } from 'lucide-react';
+
+const MAX_PHOTO_BYTES = 15 * 1024 * 1024;
 
 export default function MemoryForm({ onMemoryAdded }) {
   const [author, setAuthor] = useState('');
@@ -15,9 +17,12 @@ export default function MemoryForm({ onMemoryAdded }) {
 
   const handleFileChange = (e) => {
     if (e.target.files) {
-      const newFiles = Array.from(e.target.files);
-      // Optional: Add file size or type validation here
-      setFiles((prev) => [...prev, ...newFiles]);
+      const picked = Array.from(e.target.files);
+      const ok = picked.filter(f => f.type.startsWith('image/') && f.size < MAX_PHOTO_BYTES);
+      if (ok.length < picked.length) {
+        setError('Some files were skipped. Photos must be images under 15 MB each.');
+      }
+      setFiles((prev) => [...prev, ...ok]);
     }
   };
 
@@ -36,10 +41,12 @@ export default function MemoryForm({ onMemoryAdded }) {
     setError('');
 
     try {
+      const user = await ensureSignedIn();
+
       // 1. Upload files if any
       const uploadedFiles = [];
       for (const file of files) {
-        const fileRef = ref(storage, `memories/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9.]/g, '_')}`);
+        const fileRef = ref(storage, `memories/${user.uid}/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9.]/g, '_')}`);
         
         const uploadTask = uploadBytesResumable(fileRef, file);
         
@@ -66,17 +73,14 @@ export default function MemoryForm({ onMemoryAdded }) {
       }
 
       // 2. Save memory to Firestore
-      const docRef = await addDoc(collection(db, 'memories'), {
+      await addDoc(collection(db, 'memories'), {
         author: author.trim() || 'Anonymous',
         content: content.trim(),
         files: uploadedFiles,
         createdAt: serverTimestamp(),
+        ownerUid: user.uid,
       });
-      
-      // Save ownership to localStorage so they can delete it later
-      const myMemories = JSON.parse(localStorage.getItem('myMemories') || '[]');
-      myMemories.push(docRef.id);
-      localStorage.setItem('myMemories', JSON.stringify(myMemories));
+
 
       // 3. Reset form
       setAuthor('');

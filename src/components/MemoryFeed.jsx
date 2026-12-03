@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { collection, query, orderBy, onSnapshot, doc, deleteDoc, updateDoc, writeBatch } from 'firebase/firestore';
-import { db } from '../firebase';
+import { db, auth, signInAsAdmin, checkIsAdmin } from '../firebase';
+import { onAuthStateChanged } from 'firebase/auth';
 import { formatDistanceToNow } from 'date-fns';
 import { Loader2, Trash2, Edit2, ChevronUp, ChevronDown } from 'lucide-react';
 
@@ -109,23 +110,35 @@ export default function MemoryFeed({ refreshTrigger }) {
   const [memories, setMemories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [myMemories, setMyMemories] = useState([]);
+  const [uid, setUid] = useState(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  // Adding ?admin to the address shows the admin sign-in button.
+  const [adminRequested] = useState(() => new URLSearchParams(window.location.search).has('admin'));
+  const [adminMessage, setAdminMessage] = useState('');
 
   // Edit state
   const [editingId, setEditingId] = useState(null);
   const [editContent, setEditContent] = useState('');
 
+  // Who is this visitor? (anonymous id, or a Google account for admins)
   useEffect(() => {
-    setMyMemories(JSON.parse(localStorage.getItem('myMemories') || '[]'));
-  }, [memories]);
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('admin') === 'afeefa') {
-      setIsAdmin(true);
-    }
+    const unsub = onAuthStateChanged(auth, async (user) => {
+      setUid(user ? user.uid : null);
+      setIsAdmin(await checkIsAdmin(user));
+    });
+    return () => unsub();
   }, []);
+
+  const handleAdminSignIn = async () => {
+    setAdminMessage('');
+    try {
+      const ok = await signInAsAdmin();
+      setIsAdmin(ok);
+      if (!ok) setAdminMessage('This account is not an admin.');
+    } catch {
+      setAdminMessage('Sign-in did not finish.');
+    }
+  };
 
   // ── Firestore listener ──
   useEffect(() => {
@@ -210,7 +223,7 @@ export default function MemoryFeed({ refreshTrigger }) {
 
   // ── Render a card ──
   const renderCard = (memory, column, colIndex) => {
-    const canManage = isAdmin || myMemories.includes(memory.id);
+    const canManage = isAdmin || (uid && memory.ownerUid === uid);
     return (
       <MemoryCard
         key={memory.id}
@@ -265,6 +278,12 @@ export default function MemoryFeed({ refreshTrigger }) {
 
   return (
     <div className="memory-feed">
+      {adminRequested && !isAdmin && (
+        <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
+          <button className="btn btn-primary" onClick={handleAdminSignIn}>Sign in as admin</button>
+          {adminMessage && <p style={{ marginTop: '0.5rem', fontSize: '0.82rem', color: 'var(--color-text-muted)' }}>{adminMessage}</p>}
+        </div>
+      )}
       {isAdmin && (
         <div style={{ padding: '0.6rem 1rem', marginBottom: '1.5rem', backgroundColor: 'rgba(168,145,122,0.1)', border: '1px solid rgba(168,145,122,0.2)', borderRadius: 'var(--radius-md)', fontSize: '0.8rem', color: 'var(--color-accent)' }}>
           Admin mode — use ▲ ▼ arrows to reorder memories
