@@ -3,9 +3,22 @@ import { collection, query, orderBy, onSnapshot, doc, deleteDoc, updateDoc, writ
 import { db, auth, signInAsAdmin, checkIsAdmin } from '../firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 import { formatDistanceToNow } from 'date-fns';
-import { Loader2, Trash2, Edit2, ChevronUp, ChevronDown, Search } from 'lucide-react';
+import { Loader2, Trash2, Edit2, ChevronUp, ChevronDown, Search, Languages } from 'lucide-react';
+
+import translations from '../content/translations.json';
 
 const CLAMP_AT = 700;
+
+// A post counts as Bangla when a good share of its letters are Bengali script.
+function isBangla(text = '') {
+  const bn = (text.match(/[\u0980-\u09FF]/g) || []).length;
+  const letters = (text.match(/[A-Za-z\u0980-\u09FF]/g) || []).length || 1;
+  return bn / letters > 0.15;
+}
+
+function googleTranslateUrl(text) {
+  return 'https://translate.google.com/?sl=bn&tl=en&op=translate&text=' + encodeURIComponent(text.slice(0, 4500));
+}
 
 function clampText(text) {
   if (text.length <= CLAMP_AT) return text;
@@ -17,7 +30,11 @@ function clampText(text) {
 function MemoryCard({ memory, canManage, isAdmin, onEdit, onDelete, onMoveUp, onMoveDown, showMoveUp, showMoveDown, editingId, editContent, setEditContent, onSaveEdit, onCancelEdit }) {
   const imageFiles = memory.files ? memory.files.filter(f => f.type === 'image') : [];
   const [expanded, setExpanded] = useState(false);
-  const isLong = (memory.content || '').length > CLAMP_AT;
+  const [showEnglish, setShowEnglish] = useState(false);
+  const translation = translations[memory.id];
+  const bangla = isBangla(memory.content);
+  const text = showEnglish && translation ? translation : (memory.content || '');
+  const isLong = text.length > CLAMP_AT;
 
   if (editingId === memory.id) {
     return (
@@ -87,13 +104,30 @@ function MemoryCard({ memory, canManage, isAdmin, onEdit, onDelete, onMoveUp, on
       {/* ── Content ── */}
       {memory.content && (
         <div className="memory-content">
-          {isLong && !expanded ? clampText(memory.content) : memory.content}
+          {isLong && !expanded ? clampText(text) : text}
         </div>
       )}
-      {isLong && (
-        <button className="read-more" onClick={() => setExpanded(e => !e)}>
-          {expanded ? 'Show less' : 'Read more'}
-        </button>
+      {(isLong || bangla) && (
+        <div className="card-links">
+          {isLong && (
+            <button className="read-more" onClick={() => setExpanded(e => !e)}>
+              {expanded ? 'Show less' : 'Read more'}
+            </button>
+          )}
+          {bangla && translation && (
+            <button className="read-more translate" onClick={() => setShowEnglish(v => !v)}>
+              <Languages size={14} /> {showEnglish ? 'মূল লেখা দেখুন (original)' : 'Read in English'}
+            </button>
+          )}
+          {bangla && !translation && (
+            <a className="read-more translate" href={googleTranslateUrl(memory.content)} target="_blank" rel="noopener noreferrer">
+              <Languages size={14} /> Translate to English
+            </a>
+          )}
+        </div>
+      )}
+      {showEnglish && translation && (
+        <p className="translation-note">Translated from Bangla</p>
       )}
 
       {/* ── Photos ── */}

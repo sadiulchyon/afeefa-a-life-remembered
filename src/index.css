@@ -796,3 +796,27 @@ a:hover {
   .card { padding: 1.25rem; }
   .attachment-image { max-width: 100%; }
 }
+
+/* ─── Translation toggle ─── */
+.card-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+  margin-top: 0.6rem;
+}
+
+.card-links .read-more { margin-top: 0; }
+
+.read-more.translate {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  text-decoration: none;
+}
+
+.translation-note {
+  margin: 0.4rem 0 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
