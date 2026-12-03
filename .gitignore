@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Private screenshots kept locally, never commit
+socials-status-from-friends/

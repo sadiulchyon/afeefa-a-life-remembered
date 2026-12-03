@@ -37,6 +37,6 @@ export const about = {
     { when: 'Year', text: 'Studied (subject) at (school or university).', draft: true },
     { when: 'Year', text: 'Married (husband\'s name).', draft: true },
     { when: 'Year', text: 'Ayaan is born.', draft: true },
-    { when: 'May 2025', text: 'Her daughter is born. Three days later, Afeefa passed away.', draft: true },
+    { when: 'May 2026', text: 'Her daughter is born. Three days later, Afeefa passed away.', draft: true },
   ],
 };
