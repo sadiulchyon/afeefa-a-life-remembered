@@ -20,6 +20,15 @@ function googleTranslateUrl(text) {
   return 'https://translate.google.com/?sl=bn&tl=en&op=translate&text=' + encodeURIComponent(text.slice(0, 4500));
 }
 
+// Facebook tributes start with the day they were posted ("May 8, 2026").
+// Pull that line out so it can stand in for the site's own posting time.
+const LEADING_DATE = /^\s*([A-Z][a-z]+ \d{1,2}, \d{4})\s*\n+/;
+
+function splitPostedDate(text = '') {
+  const m = text.match(LEADING_DATE);
+  return m ? { date: m[1], body: text.slice(m[0].length) } : { date: null, body: text };
+}
+
 function clampText(text) {
   if (text.length <= CLAMP_AT) return text;
   const cut = text.slice(0, 600);
@@ -33,7 +42,10 @@ function MemoryCard({ memory, canManage, isAdmin, onEdit, onDelete, onMoveUp, on
   const [showEnglish, setShowEnglish] = useState(false);
   const translation = translations[memory.id];
   const bangla = isBangla(memory.content);
-  const text = showEnglish && translation ? translation : (memory.content || '');
+  const fromFacebook = isFromFacebook(memory);
+  const rawText = showEnglish && translation ? translation : (memory.content || '');
+  const posted = fromFacebook ? splitPostedDate(memory.content) : { date: null };
+  const text = fromFacebook ? splitPostedDate(rawText).body : rawText;
   const isLong = text.length > CLAMP_AT;
 
   if (editingId === memory.id) {
@@ -70,7 +82,9 @@ function MemoryCard({ memory, canManage, isAdmin, onEdit, onDelete, onMoveUp, on
         <div>
           <span className="memory-author">{memory.author}</span>
           <span className="memory-date">
-            {memory.createdAt
+            {fromFacebook
+              ? posted.date
+              : memory.createdAt
               ? formatDistanceToNow(memory.createdAt.toDate(), { addSuffix: true })
               : 'Just now'}
           </span>
