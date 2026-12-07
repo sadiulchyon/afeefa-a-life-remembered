@@ -830,6 +830,25 @@ a:hover {
   overflow: hidden;
   pointer-events: none;
   z-index: -1;
+  /* Muted night: a faint deep-blue glow that fades into the page */
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 0%, rgba(58, 72, 108, 0.32), transparent 70%),
+    radial-gradient(ellipse 90% 80% at 50% 30%, rgba(30, 38, 62, 0.35), transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 90% at 50% 40%, #000 55%, transparent 100%);
+  mask-image: radial-gradient(ellipse 85% 90% at 50% 40%, #000 55%, transparent 100%);
+}
+
+.still-star {
+  position: absolute;
+  border-radius: 50%;
+  background: #e8e4dc;
+  opacity: var(--star-opacity);
+  animation: star-twinkle ease-in-out infinite alternate;
+}
+
+@keyframes star-twinkle {
+  from { opacity: var(--star-opacity); }
+  to { opacity: calc(var(--star-opacity) * 0.35); }
 }
 
 .shooting-star {
@@ -845,5 +864,6 @@ a:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .night-sky { display: none; }
+  .shooting-star { display: none; }
+  .still-star { animation: none; }
 }

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 
 // Gentle shooting stars that cross the night sky behind the header.
 // One appears every few seconds at a random spot and angle. Nothing runs
@@ -8,8 +8,23 @@ const MAX_GAP_MS = 7000;
 
 const rand = (min, max) => min + Math.random() * (max - min);
 
+// A fixed scatter of faint still stars, the same on every visit.
+function makeStars(count) {
+  let seed = 7;
+  const next = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  return Array.from({ length: count }, () => ({
+    left: next() * 100,
+    top: next() * 100,
+    size: next() < 0.85 ? 1 : 1.6,
+    opacity: 0.15 + next() * 0.35,
+    delay: next() * 8,
+    duration: 5 + next() * 6,
+  }));
+}
+
 export default function ShootingStars() {
   const skyRef = useRef(null);
+  const stars = useMemo(() => makeStars(70), []);
 
   useEffect(() => {
     const sky = skyRef.current;
@@ -66,9 +81,27 @@ export default function ShootingStars() {
     return () => {
       clearTimeout(timer);
       motion.removeEventListener?.('change', start);
-      sky.replaceChildren();
+      sky.querySelectorAll('.shooting-star').forEach((el) => el.remove());
     };
   }, []);
 
-  return <div className="night-sky" ref={skyRef} aria-hidden="true" />;
+  return (
+    <div className="night-sky" ref={skyRef} aria-hidden="true">
+      {stars.map((st, i) => (
+        <span
+          key={i}
+          className="still-star"
+          style={{
+            left: `${st.left}%`,
+            top: `${st.top}%`,
+            width: `${st.size}px`,
+            height: `${st.size}px`,
+            '--star-opacity': st.opacity,
+            animationDelay: `${st.delay}s`,
+            animationDuration: `${st.duration}s`,
+          }}
+        />
+      ))}
+    </div>
+  );
 }
