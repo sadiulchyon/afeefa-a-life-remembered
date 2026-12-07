@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { X, PenLine } from 'lucide-react';
 import MemoryForm from './components/MemoryForm';
 import MemoryFeed from './components/MemoryFeed';
+import ShootingStars from './components/ShootingStars';
 import AboutAfeefa, { hasAboutContent } from './components/AboutAfeefa';
 import { about } from './content/about';
 
@@ -31,6 +32,7 @@ function App() {
   return (
     <div className="container">
       <header className="header">
+        <ShootingStars />
         {about.photo && (
           <img className="header-portrait" src={about.photo} alt="Afeefa" />
         )}

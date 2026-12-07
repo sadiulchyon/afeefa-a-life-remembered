@@ -114,6 +114,8 @@ a:hover {
 
 /* ─── Header ─── */
 .header {
+  position: relative;
+  isolation: isolate;
   text-align: center;
   margin-bottom: 2.5rem;
   padding: 2.5rem 1rem 2rem;
@@ -819,4 +821,29 @@ a:hover {
   font-size: 0.72rem;
   letter-spacing: 0.04em;
   color: var(--color-text-muted);
+}
+
+/* ─── Shooting stars behind the header ─── */
+.night-sky {
+  position: absolute;
+  inset: -1.5rem 0 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.shooting-star {
+  position: absolute;
+  height: 1.5px;
+  border-radius: 999px;
+  transform-origin: 100% 50%;
+  /* Faint tail fading into a soft warm-white head */
+  background: linear-gradient(to right, rgba(255, 244, 228, 0), rgba(255, 244, 228, 0.9));
+  filter: drop-shadow(0 0 3px rgba(255, 236, 210, 0.6));
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .night-sky { display: none; }
 }
