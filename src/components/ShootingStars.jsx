@@ -6,6 +6,14 @@ import { useEffect, useMemo, useRef } from 'react';
 
 const rand = (min, max) => min + Math.random() * (max - min);
 
+// Waits like real meteors: mostly medium gaps, sometimes two close
+// together, sometimes a long quiet stretch. No steady rhythm.
+function nextGap({ meanGap, minGap, maxGap }) {
+  if (!meanGap) return rand(minGap, maxGap);
+  const gap = -Math.log(1 - Math.random()) * meanGap;
+  return Math.min(maxGap, Math.max(minGap, gap));
+}
+
 // A fixed scatter of faint still stars, the same on every visit.
 function makeStars(count) {
   let seed = 7;
@@ -23,7 +31,7 @@ function makeStars(count) {
 // variant "header": frequent stars plus a still starfield behind the header.
 // variant "page": a rare star across the whole window, behind the posts.
 const VARIANTS = {
-  header: { minGap: 2500, maxGap: 7000, firstMin: 1200, firstMax: 3000, stillStars: 70 },
+  header: { meanGap: 12000, minGap: 3000, maxGap: 40000, firstMin: 1200, firstMax: 3000, stillStars: 70 },
   page: { minGap: 40000, maxGap: 60000, firstMin: 20000, firstMax: 35000, stillStars: 0 },
 };
 
@@ -74,7 +82,7 @@ export default function ShootingStars({ variant = 'header' }) {
         );
         anim.onfinish = () => star.remove();
       }
-      timer = setTimeout(launch, rand(cfg.minGap, cfg.maxGap));
+      timer = setTimeout(launch, nextGap(cfg));
     };
 
     const start = () => {
