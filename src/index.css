@@ -867,3 +867,23 @@ a:hover {
   .shooting-star { display: none; }
   .still-star { animation: none; }
 }
+
+/* ─── Two-column memory wall on wide screens ─── */
+.memory-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (min-width: 1000px) {
+  .memory-feed { max-width: 1040px; }
+  .feed-toolbar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .feed-search { flex: 0 1 520px; }
+  .memory-columns .card { padding: 1.5rem; }
+}

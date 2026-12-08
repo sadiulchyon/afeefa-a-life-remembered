@@ -173,9 +173,43 @@ function MemoryCard({ memory, canManage, isAdmin, onEdit, onDelete, onMoveUp, on
 
 
 const PAGE_SIZE = 24;
+const WIDE_QUERY = '(min-width: 1000px)';
+
+// True on wide screens, where memories sit in two columns.
+function useIsWide() {
+  const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.matchMedia(WIDE_QUERY).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(WIDE_QUERY);
+    const onChange = () => setWide(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+  return wide;
+}
+
+// Rough card height, used to keep the two columns about even.
+function estimateHeight(m) {
+  const text = Math.min((m.content || '').length, CLAMP_AT);
+  const images = (m.files || []).some(f => f.type === 'image') ? 260 : 0;
+  return 140 + text * 0.55 + images;
+}
+
+// Place each card in whichever column is shorter so far, keeping the
+// newest-first order reading left to right, top to bottom.
+function splitColumns(items) {
+  const cols = [[], []];
+  const heights = [0, 0];
+  items.forEach((m, i) => {
+    const c = heights[0] <= heights[1] ? 0 : 1;
+    cols[c].push({ m, i });
+    heights[c] += estimateHeight(m);
+  });
+  return cols;
+}
 const isFromFacebook = (m) => /via facebook/i.test(m.author || '');
 
 export default function MemoryFeed({ refreshTrigger }) {
+  const isWide = useIsWide();
   const [memories, setMemories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -405,9 +439,19 @@ export default function MemoryFeed({ refreshTrigger }) {
       {filtered.length === 0 ? (
         <p className="feed-empty">No memories match “{search}”.</p>
       ) : (
-        <div className="memory-list">
-          {shown.map((m, i) => renderCard(m, filtered, i))}
-        </div>
+        isWide ? (
+          <div className="memory-columns">
+            {splitColumns(shown).map((col, c) => (
+              <div className="memory-list" key={c}>
+                {col.map(({ m, i }) => renderCard(m, filtered, i))}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="memory-list">
+            {shown.map((m, i) => renderCard(m, filtered, i))}
+          </div>
+        )
       )}
 
       {filtered.length > shown.length && (
