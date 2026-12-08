@@ -1,19 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <radialGradient id="sky" cx="50%" cy="20%" r="85%">
-      <stop offset="0" stop-color="#26304a"/>
-      <stop offset="1" stop-color="#11141b"/>
+    <radialGradient id="sky" cx="40%" cy="15%" r="95%">
+      <stop offset="0" stop-color="#232b40"/>
+      <stop offset="1" stop-color="#101319"/>
     </radialGradient>
+    <linearGradient id="trail" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f3e8d6" stop-opacity="0"/>
+      <stop offset="1" stop-color="#f3e8d6" stop-opacity="0.95"/>
+    </linearGradient>
   </defs>
   <rect width="64" height="64" rx="14" fill="url(#sky)"/>
-  <mask id="cut">
-    <rect width="64" height="64" fill="#fff"/>
-    <circle cx="40" cy="27" r="15" fill="#000"/>
-  </mask>
-  <!-- crescent moon -->
-  <circle cx="29" cy="35" r="20" fill="#e3cfb2" mask="url(#cut)"/>
-  <!-- small four-point star -->
-  <path d="M46 13l1.6 4.4L52 19l-4.4 1.6L46 25l-1.6-4.4L40 19l4.4-1.6z" fill="#f3e6d2"/>
-  <circle cx="16" cy="16" r="1.1" fill="#f3e6d2" opacity="0.7"/>
-  <circle cx="52" cy="38" r="0.9" fill="#f3e6d2" opacity="0.55"/>
+  <circle cx="14" cy="20" r="1.3" fill="#e8e1d4" opacity="0.45"/>
+  <circle cx="47" cy="47" r="1.1" fill="#e8e1d4" opacity="0.35"/>
+  <circle cx="24" cy="50" r="0.9" fill="#e8e1d4" opacity="0.3"/>
+  <!-- shooting star -->
+  <path d="M48 14 L22 40" stroke="url(#trail)" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="22" cy="40" r="2.4" fill="#f6eddf"/>
 </svg>
