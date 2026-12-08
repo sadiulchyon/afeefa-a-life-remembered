@@ -31,6 +31,7 @@ function App() {
 
   return (
     <div className="container">
+      <ShootingStars variant="page" />
       <header className="header">
         <ShootingStars />
         {about.photo && (

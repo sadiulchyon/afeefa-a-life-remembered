@@ -838,6 +838,14 @@ a:hover {
   mask-image: radial-gradient(ellipse 85% 90% at 50% 40%, #000 55%, transparent 100%);
 }
 
+.page-sky {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+
 .still-star {
   position: absolute;
   border-radius: 50%;

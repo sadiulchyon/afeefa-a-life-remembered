@@ -3,8 +3,6 @@ import { useEffect, useMemo, useRef } from 'react';
 // Gentle shooting stars that cross the night sky behind the header.
 // One appears every few seconds at a random spot and angle. Nothing runs
 // for visitors who ask their device for reduced motion.
-const MIN_GAP_MS = 2500;
-const MAX_GAP_MS = 7000;
 
 const rand = (min, max) => min + Math.random() * (max - min);
 
@@ -22,9 +20,17 @@ function makeStars(count) {
   }));
 }
 
-export default function ShootingStars() {
+// variant "header": frequent stars plus a still starfield behind the header.
+// variant "page": a rare star across the whole window, behind the posts.
+const VARIANTS = {
+  header: { minGap: 2500, maxGap: 7000, firstMin: 1200, firstMax: 3000, stillStars: 70 },
+  page: { minGap: 40000, maxGap: 60000, firstMin: 20000, firstMax: 35000, stillStars: 0 },
+};
+
+export default function ShootingStars({ variant = 'header' }) {
+  const cfg = VARIANTS[variant] || VARIANTS.header;
   const skyRef = useRef(null);
-  const stars = useMemo(() => makeStars(70), []);
+  const stars = useMemo(() => makeStars(cfg.stillStars), [cfg.stillStars]);
 
   useEffect(() => {
     const sky = skyRef.current;
@@ -47,7 +53,7 @@ export default function ShootingStars() {
         const angle = goLeft ? 180 - slope : slope;
         const distance = rand(0.25, 0.45) * width;
         const length = rand(60, 130);
-        const duration = rand(900, 1600);
+        const duration = rand(2000, 3200);
         const rad = (angle * Math.PI) / 180;
         const dx = Math.cos(rad) * distance;
         const dy = Math.sin(rad) * distance;
@@ -68,12 +74,12 @@ export default function ShootingStars() {
         );
         anim.onfinish = () => star.remove();
       }
-      timer = setTimeout(launch, rand(MIN_GAP_MS, MAX_GAP_MS));
+      timer = setTimeout(launch, rand(cfg.minGap, cfg.maxGap));
     };
 
     const start = () => {
       clearTimeout(timer);
-      if (!motion.matches) timer = setTimeout(launch, rand(1200, 3000));
+      if (!motion.matches) timer = setTimeout(launch, rand(cfg.firstMin, cfg.firstMax));
     };
 
     start();
@@ -83,10 +89,10 @@ export default function ShootingStars() {
       motion.removeEventListener?.('change', start);
       sky.querySelectorAll('.shooting-star').forEach((el) => el.remove());
     };
-  }, []);
+  }, [cfg]);
 
   return (
-    <div className="night-sky" ref={skyRef} aria-hidden="true">
+    <div className={variant === 'page' ? 'page-sky' : 'night-sky'} ref={skyRef} aria-hidden="true">
       {stars.map((st, i) => (
         <span
           key={i}
