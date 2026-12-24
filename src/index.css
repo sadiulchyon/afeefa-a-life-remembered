@@ -511,6 +511,78 @@ a:hover {
   margin-bottom: 1.1rem;
 }
 
+/* ─── In Her Own Words (interview) ─── */
+/* The photo has a white background; blending it into a warm grey keeps it soft on the dark page. */
+.interview-photo {
+  background: #b5aba0;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.interview-photo img {
+  height: auto;
+  border-radius: 0;
+  box-shadow: none;
+  mix-blend-mode: multiply;
+}
+
+.interview .about-photo figcaption,
+.interview-source {
+  color: var(--color-text-secondary);
+}
+
+.interview-quote {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.5rem;
+  line-height: 1.5;
+  margin-bottom: 1rem;
+}
+
+.interview-intro {
+  color: var(--color-text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.interview-questions {
+  margin-top: 2.5rem;
+}
+
+.interview-questions > div {
+  margin-bottom: 2rem;
+}
+
+.interview-questions dt {
+  color: var(--color-accent);
+  font-size: 0.95rem;
+  margin-bottom: 0.4rem;
+}
+
+.interview-questions dd {
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  line-height: 1.75;
+}
+
+.interview-questions ul {
+  margin: 0.5rem 0 0 1.25rem;
+}
+
+.interview-source {
+  font-size: 0.85rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+}
+
+@media (max-width: 640px) {
+  .interview .about-photo {
+    max-width: 240px;
+    margin: 0 auto;
+  }
+}
+
 .about-block {
   margin-top: 2rem;
 }

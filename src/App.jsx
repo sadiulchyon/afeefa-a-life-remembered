@@ -4,13 +4,19 @@ import MemoryForm from './components/MemoryForm';
 import MemoryFeed from './components/MemoryFeed';
 import ShootingStars from './components/ShootingStars';
 import AboutAfeefa, { hasAboutContent } from './components/AboutAfeefa';
+import Interview from './components/Interview';
+import { interview } from './content/interview';
 import { about } from './content/about';
 
 function App() {
   const [refreshTrigger, setRefreshTrigger] = useState(0);
   const [shareOpen, setShareOpen] = useState(false);
   const [tab, setTab] = useState('memories');
-  const showStory = hasAboutContent();
+  const tabs = [
+    { id: 'memories', label: 'Memories' },
+    { id: 'interview', label: interview.heading },
+    ...(hasAboutContent() ? [{ id: 'story', label: about.heading }] : []),
+  ];
 
   const handleMemoryAdded = () => {
     setRefreshTrigger(prev => prev + 1);
@@ -51,22 +57,17 @@ function App() {
         </button>
       </header>
 
-      {showStory && (
-        <nav className="tabs" role="tablist" aria-label="Sections">
-          <button role="tab" aria-selected={tab === 'memories'} className={`tab ${tab === 'memories' ? 'active' : ''}`} onClick={() => setTab('memories')}>
-            Memories
+      <nav className="tabs" role="tablist" aria-label="Sections">
+        {tabs.map(({ id, label }) => (
+          <button key={id} role="tab" aria-selected={tab === id} className={`tab ${tab === id ? 'active' : ''}`} onClick={() => setTab(id)}>
+            {label}
           </button>
-          <button role="tab" aria-selected={tab === 'story'} className={`tab ${tab === 'story' ? 'active' : ''}`} onClick={() => setTab('story')}>
-            Her Story
-          </button>
-        </nav>
-      )}
+        ))}
+      </nav>
 
-      {showStory && tab === 'story' ? (
-        <AboutAfeefa />
-      ) : (
-        <MemoryFeed refreshTrigger={refreshTrigger} />
-      )}
+      {tab === 'story' && <AboutAfeefa />}
+      {tab === 'interview' && <Interview />}
+      {tab === 'memories' && <MemoryFeed refreshTrigger={refreshTrigger} />}
 
       {shareOpen && (
         <div className="modal-backdrop" onClick={() => setShareOpen(false)}>
